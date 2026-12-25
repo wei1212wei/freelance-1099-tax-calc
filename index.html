@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free 2026–2027 US 1099 &amp; Self-Employment Tax Calculator + Quarterly .ics Reminders</title>
+  <meta name="description" content="Calculate 2026 & 2027 US 1099 self-employment tax (15.3% Schedule SE), 50% SE deduction, 20% QBI deduction, federal tax brackets, write-off savings, and download 2027 IRS quarterly 1040-ES .ics calendar reminders. 100% browser-local, zero uploads." />
+  <link rel="canonical" href="https://wei1212wei.github.io/freelance-1099-tax-calc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free 2026–2027 US 1099 &amp; Self-Employment Tax Calculator" />
+  <meta property="og:description" content="Private browser-local 1099 tax estimator with 2026 & 2027 IRS brackets, Social Security cap with W-2 side income, 20% QBI deduction, write-off savings & 1-click .ics quarterly reminders." />
+  <meta property="og:url" content="https://wei1212wei.github.io/freelance-1099-tax-calc/" />
+  <style>
+    :root {
+      --bg:#0b1120; --panel:#0f172a; --card:#111c30; --border:#1e293b;
+      --ink:#f1f5f9; --muted:#94a3b8; --accent:#14b8a6; --amber:#fbbf24;
+      --ok:#34d399; --danger:#f87171;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:12px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1240px; margin:0 auto; padding:24px 16px 64px; }
+    .badge { display:inline-block; background:#134e4a; color:#5eead4; border:1px solid #0f766e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(24px,3.5vw,34px); letter-spacing:-0.02em; }
+    .sub { margin:0 0 20px; color:var(--muted); max-width:860px; font-size:15px; }
+    .grid { display:grid; grid-template-columns:460px 1fr; gap:20px; align-items:start; }
+    @media (max-width:960px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 12px; font-size:16px; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:520px) { .row2 { grid-template-columns:1fr; } }
+    label { display:block; font-size:12.5px; font-weight:600; color:#cbd5e1; margin-bottom:5px; }
+    .field { margin-bottom:12px; }
+    input[type="number"], select {
+      width:100%; background:#020617; color:var(--ink); border:1px solid #334155;
+      border-radius:8px; padding:9px 10px; font-size:14px; font-family:inherit;
+    }
+    .state-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .chip { background:#020617; border:1px solid #334155; color:#cbd5e1; border-radius:999px; padding:4px 9px; font-size:11.5px; cursor:pointer; }
+    .chip:hover { border-color:var(--accent); color:#5eead4; }
+    .toggle-row { display:flex; align-items:center; gap:8px; margin-top:4px; font-size:13px; color:#cbd5e1; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi { background:#020617; border:1px solid #1e293b; border-radius:12px; padding:14px; }
+    .kpi.highlight { border-color:#14b8a6; background:linear-gradient(180deg,#082f49 0%,#020617 100%); }
+    .kpi-l { font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; }
+    .kpi-v { font-size:26px; font-weight:800; color:#f8fafc; margin:4px 0 2px; }
+    .kpi-v.teal { color:#5eead4; }
+    .kpi-v.amber { color:#fbbf24; }
+    .kpi-v.ok { color:#34d399; }
+    .kpi-s { font-size:12px; color:var(--muted); }
+    table.breakdown { width:100%; border-collapse:collapse; font-size:13.5px; }
+    table.breakdown td, table.breakdown th { padding:9px 8px; border-bottom:1px solid #1e293b; text-align:left; }
+    table.breakdown td.num, table.breakdown th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    table.breakdown tr.total td { font-weight:800; color:#5eead4; border-top:2px solid #334155; border-bottom:none; font-size:14.5px; }
+    .deadlines { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
+    .due-card { background:#020617; border:1px solid #1e293b; border-radius:10px; padding:10px 12px; }
+    .due-card strong { display:block; font-size:13px; color:#fbbf24; }
+    .due-card .due-date { font-size:14px; font-weight:700; color:#f8fafc; margin:2px 0; }
+    .due-card .due-amt { font-size:12.5px; color:#5eead4; font-weight:700; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .btn { background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn:hover { background:#334155; }
+    .btn-primary { background:#0f766e; border-color:#14b8a6; color:#f0fdfa; }
+    .btn-primary:hover { background:#0d9488; }
+    .btn-amber { background:#d97706; border-color:#f59e0b; color:#0f172a; }
+    .btn-amber:hover { background:#f59e0b; }
+    .toast { font-size:12.5px; color:#5eead4; min-height:18px; margin-top:8px; }
+    .savings-pill { background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; border-radius:10px; padding:10px 12px; font-size:13px; margin-bottom:14px; }
+    .cta-box { background:linear-gradient(135deg,#0f172a 0%,#13313b 100%); border:1px solid #fbbf24; border-radius:14px; padding:18px 20px; margin-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .cta-box h3 { margin:0 0 4px; font-size:16px; color:#fde68a; }
+    .cta-box p { margin:0; font-size:13.5px; color:#e2e8f0; max-width:720px; }
+    .disclaimer { font-size:12px; color:var(--muted); margin-top:14px; }
+    footer { margin-top:32px; padding-top:16px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    footer a { color:#94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>LocalFirst Indie Studio · 24 Free Zero-Backend Tools</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 24 Tools</a>
+        <a href="https://wei1212wei.github.io/freelance-1099-tax-calc/" class="active">🧾 1099 Tax Calc</a>
+        <a href="https://wei1212wei.github.io/freelance-rate-calculator/">💰 Rate Calc</a>
+        <a href="https://wei1212wei.github.io/freelance-invoice-pdf/">📄 Invoice PDF</a>
+        <a href="https://wei1212wei.github.io/freelance-contract-generator/">📝 Contract</a>
+        <a href="https://wei1212wei.github.io/creator-fee-calculator/">💳 Payout Fees</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="badge">100% Browser-Local · Official 2026 &amp; 2027 IRS Brackets · Zero Income Data Uploaded</div>
+    <h1>2026–2027 US 1099 &amp; Self-Employment Tax Calculator</h1>
+    <p class="sub">Estimate Schedule SE (15.3% with Social Security wage-base cap), 50% SE adjustment, 20% QBI deduction, federal &amp; state taxes, and business write-off savings — then download IRS Form 1040-ES quarterly due dates as a 1-click <code>.ics</code> calendar file.</p>
+
+    <div class="grid">
+      <!-- LEFT: INPUTS -->
+      <div class="panel">
+        <h2>Income, Deductions &amp; Filing Status</h2>
+
+        <div class="row2">
+          <div class="field">
+            <label for="taxYear">Tax Year (IRS Brackets)</label>
+            <select id="taxYear">
+              <option value="2026">2026 (Filed Apr 2027 · Q4 due Jan 15)</option>
+              <option value="2027">2027 (All 4 1040-ES Quarters)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filingStatus">Filing Status</label>
+            <select id="filingStatus">
+              <option value="single">Single</option>
+              <option value="mfj">Married Filing Jointly</option>
+              <option value="hoh">Head of Household</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="gross1099">Annual Gross 1099 / Freelance Revenue ($)</label>
+          <input type="number" id="gross1099" value="100000" min="0" step="1000" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="businessExpenses">Business Write-Offs ($)</label>
+            <input type="number" id="businessExpenses" value="15000" min="0" step="500" />
+          </div>
+          <div class="field">
+            <label for="w2Wages">Other W-2 Day-Job Wages ($)</label>
+            <input type="number" id="w2Wages" value="0" min="0" step="1000" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="retirementContrib">Solo 401(k) / SEP IRA ($)</label>
+            <input type="number" id="retirementContrib" value="0" min="0" step="500" />
+          </div>
+          <div class="field">
+            <label for="healthInsurance">Self-Employed Health Ins. ($)</label>
+            <input type="number" id="healthInsurance" value="0" min="0" step="250" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="stateRatePct">Estimated Effective State Tax Rate (%)</label>
+          <input type="number" id="stateRatePct" value="5" min="0" max="15" step="0.25" />
+          <div class="state-chips">
+            <button type="button" class="chip" data-rate="0">0% TX/FL/WA/NV</button>
+            <button type="button" class="chip" data-rate="4.25">4.25% CO/MI</button>
+            <button type="button" class="chip" data-rate="5">5% MA/IL/NC</button>
+            <button type="button" class="chip" data-rate="6.5">6.5% NY/VA</button>
+            <button type="button" class="chip" data-rate="9.3">9.3% CA/OR</button>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="applyQbi" checked />
+          <span>Apply 20% QBI (Section 199A) Qualified Business Income deduction</span>
+        </label>
+
+        <p class="disclaimer">Note: Educational estimate for US sole proprietors / single-member LLCs using standard deduction &amp; published 2026–2027 IRS/SSA figures (SS wage base $184,500 for 2026; $192,300 for 2027). Does not replace a CPA for SSTB phase-outs, S-Corp elections, or local city taxes.</p>
+      </div>
+
+      <!-- RIGHT: LIVE RESULTS -->
+      <div>
+        <div class="kpis">
+          <div class="kpi highlight">
+            <div class="kpi-l">Set Aside Per Quarter</div>
+            <div class="kpi-v teal" id="kpiQuarterly">$0</div>
+            <div class="kpi-s" id="kpiMonthly">$0 / month</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Safe Tax Reserve %</div>
+            <div class="kpi-v amber" id="kpiReservePct">0%</div>
+            <div class="kpi-s" id="kpiGrossPct">0% of gross 1099</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Total Est. 1099 Tax</div>
+            <div class="kpi-v" id="kpiTotalTax">$0</div>
+            <div class="kpi-s" id="kpiMarginal">Marginal: 22%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Est. Net Take-Home</div>
+            <div class="kpi-v ok" id="kpiTakeHome">$0</div>
+            <div class="kpi-s">After expenses &amp; tax</div>
+          </div>
+        </div>
+
+        <div class="savings-pill" id="writeOffBanner"></div>
+
+        <div class="panel">
+          <h2>Line-by-Line IRS Tax Breakdown</h2>
+          <table class="breakdown">
+            <tbody id="breakdownBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>Upcoming IRS Form 1040-ES Deadlines</h2>
+          <div class="deadlines" id="deadlinesGrid"></div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="downloadIcsBtn">📅 Download IRS Deadlines (.ics Calendar)</button>
+            <button type="button" class="btn" id="copySummaryBtn">📋 Copy Tax Reserve Summary</button>
+          </div>
+          <div class="toast" id="toastMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Track Every 1099 Invoice, Expense &amp; Quarterly Tax Payment in 1 Offline Spreadsheet</h3>
+        <p>Grab our <strong>2026 Freelance Get-Paid-Fast Kit</strong>: 3-tab Excel Invoice &amp; Quarterly Tax Reserve Tracker with live overdue formulas, Editable Word Contract &amp; SOW (50% deposit + 1.5% late fee + 25% kill fee), 20 client payment scripts, and offline rate calculator — <strong>$3.75 one-time</strong> (25% off $5 with code <code>LAUNCH25</code>).</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/freelance-fast-pay/LAUNCH25" target="_blank" rel="noopener">Get Freelance Kit ($3.75) →</a>
+        <a class="btn" href="https://weiwave3.gumroad.com/l/dpxrvc" target="_blank" rel="noopener">Free $0+ Starter Pack</a>
+      </div>
+    </div>
+
+    <footer>
+      <div>MIT Open Source · 100% Browser-Local · Zero Server Uploads · <a href="https://github.com/wei1212wei/freelance-1099-tax-calc" target="_blank" rel="noopener">GitHub Source</a></div>
+      <div>
+        Freelancer Suite:
+        <a href="https://wei1212wei.github.io/freelance-rate-calculator/">Hourly Rate Calc</a> ·
+        <a href="https://wei1212wei.github.io/freelance-invoice-pdf/">Invoice PDF</a> ·
+        <a href="https://wei1212wei.github.io/freelance-contract-generator/">Contract Builder</a> ·
+        <a href="https://wei1212wei.github.io/job-offer-comparator/">Job Offer Calc</a> ·
+        <a href="https://wei1212wei.github.io/creator-fee-calculator/">Payout Fees</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { calculate1099Tax, buildIcsReminders, buildSummaryText } from './tax.js';
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => `$${Math.round(n || 0).toLocaleString('en-US')}`;
+    let lastResult = null;
+
+    function showToast(msg) {
+      const el = $('toastMsg');
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3000);
+    }
+
+    function update() {
+      const res = calculate1099Tax({
+        taxYear: $('taxYear').value,
+        filingStatus: $('filingStatus').value,
+        gross1099: $('gross1099').value,
+        businessExpenses: $('businessExpenses').value,
+        w2Wages: $('w2Wages').value,
+        retirementContrib: $('retirementContrib').value,
+        healthInsurance: $('healthInsurance').value,
+        stateRatePct: $('stateRatePct').value,
+        applyQbi: $('applyQbi').checked,
+      });
+      lastResult = res;
+
+      $('kpiQuarterly').textContent = fmt(res.quarterlyEstimatedPayment);
+      $('kpiMonthly').textContent = `${fmt(res.monthlyTaxReserve)} / month`;
+      $('kpiReservePct').textContent = `${res.recommendedReservePct.toFixed(1)}%`;
+      $('kpiGrossPct').textContent = `${res.effectiveGrossRatePct.toFixed(1)}% of gross 1099`;
+      $('kpiTotalTax').textContent = fmt(res.total1099TaxOwed);
+      $('kpiMarginal').textContent = `Federal marginal: ${res.marginalRatePct.toFixed(0)}%`;
+      $('kpiTakeHome').textContent = fmt(res.net1099TakeHome);
+
+      const banner = $('writeOffBanner');
+      if (res.businessExpenses > 0) {
+        banner.textContent = `💡 Your ${fmt(res.businessExpenses)} in business write-offs cuts your estimated tax bill by ~${fmt(res.writeOffTaxSavings)} (every $1,000 of legitimate deductible expenses saves ~${fmt((res.writeOffTaxSavings / res.businessExpenses) * 1000)}).`;
+      } else {
+        banner.textContent = `💡 Enter legitimate business expenses (software, laptop, home office, mileage) on the left to see your instant tax savings.`;
+      }
+
+      const rows = [
+        ['Gross 1099 Revenue', fmt(res.gross1099)],
+        ['Business Expense Deductions', `-${fmt(res.businessExpenses)}`],
+        ['Net Schedule C Business Profit', fmt(res.netProfit1099)],
+        ['Schedule SE Taxable Base (92.35%)', fmt(res.seTaxableBase)],
+        ['Social Security Tax (12.4% up to wage cap)', fmt(res.socialSecurityTax)],
+        ['Medicare Tax (2.9% + 0.9% Addl. if over cap)', fmt(res.medicareTax + res.additionalMedicareTax)],
+        ['50% Self-Employment Tax Deduction (AGI adj.)', `-${fmt(res.halfSeDeduction)}`],
+        [`${res.year} Standard Deduction (${res.filingStatus.toUpperCase()})`, `-${fmt(res.standardDeduction)}`],
+        ['20% QBI Deduction (Section 199A)', `-${fmt(res.qbiDeduction)}`],
+        ['Incremental Federal Income Tax on 1099', fmt(res.incremental1099FederalTax)],
+        ['Estimated State Income Tax on 1099', fmt(res.estimatedStateTax1099)],
+      ];
+
+      const tbody = $('breakdownBody');
+      tbody.innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('')
+        + `<tr class="total"><td>Total Estimated ${res.year} 1099 Tax Owed</td><td class="num">${fmt(res.total1099TaxOwed)}</td></tr>`;
+
+      const dg = $('deadlinesGrid');
+      dg.innerHTML = res.deadlines.map((d) => `
+        <div class="due-card">
+          <strong>${d.quarter}</strong>
+          <div class="due-date">${d.label}</div>
+          <div class="due-amt">Est. ${fmt(res.quarterlyEstimatedPayment)}</div>
+        </div>
+      `).join('');
+    }
+
+    ['taxYear', 'filingStatus', 'gross1099', 'businessExpenses', 'w2Wages', 'retirementContrib', 'healthInsurance', 'stateRatePct', 'applyQbi']
+      .forEach((id) => {
+        $(id).addEventListener('input', update);
+        $(id).addEventListener('change', update);
+      });
+
+    document.querySelectorAll('.chip[data-rate]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $('stateRatePct').value = btn.dataset.rate;
+        update();
+      });
+    });
+
+    $('downloadIcsBtn').addEventListener('click', () => {
+      if (!lastResult) return;
+      const ics = buildIcsReminders(lastResult);
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `irs-${lastResult.year}-quarterly-tax-reminders.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Downloaded irs-${lastResult.year}-quarterly-tax-reminders.ics!`);
+    });
+
+    $('copySummaryBtn').addEventListener('click', async () => {
+      if (!lastResult) return;
+      await navigator.clipboard.writeText(buildSummaryText(lastResult));
+      showToast('Copied tax reserve summary to clipboard!');
+    });
+
+    update();
+  </script>
+</body>
+</html>
