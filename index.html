@@ -117,9 +117,9 @@
 <body>
   <div class="topbar">
     <div class="topbar-inner">
-      <strong>LocalFirst Indie Studio · 24 Free Zero-Backend Tools</strong>
+      <strong>LocalFirst Indie Studio · 30 Free Zero-Backend Tools</strong>
       <nav>
-        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 24 Tools</a>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 30 Tools</a>
         <a href="https://wei1212wei.github.io/freelance-1099-tax-calc/" class="active">🧾 1099 Tax Calc</a>
         <a href="https://wei1212wei.github.io/freelance-rate-calculator/">💰 Rate Calc</a>
         <a href="https://wei1212wei.github.io/freelance-invoice-pdf/">📄 Invoice PDF</a>
@@ -130,7 +130,7 @@
   </div>
 
   <div class="wrap">
-    <div class="badge">100% Browser-Local · Official 2026 &amp; 2027 IRS Brackets · Zero Income Data Uploaded</div>
+    <div class="badge">100% Browser-Local · Official 2026 &amp; 2027 IRS Brackets · Zero Income Data Uploaded</div><a href="https://weiwave3.gumroad.com/l/freelance-fast-pay/LAUNCH25" target="_blank" rel="noopener" style="display:inline-block;background:rgba(251,191,36,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.45);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;text-decoration:none;margin-left:8px;margin-bottom:10px;">💼 Word Contract + Excel Tax Tracker ($3.75 w/ LAUNCH25) →</a>
     <h1>2026–2027 US 1099 &amp; Self-Employment Tax Calculator</h1>
     <p class="sub">Estimate Schedule SE (15.3% with Social Security wage-base cap), 50% SE adjustment, 20% QBI deduction, federal &amp; state taxes, and business write-off savings — then download IRS Form 1040-ES quarterly due dates as a 1-click <code>.ics</code> calendar file.</p>
 
@@ -369,13 +369,13 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`Downloaded irs-${lastResult.year}-quarterly-tax-reminders.ics!`);
+      $('toastMsg').innerHTML = `✓ Downloaded irs-${lastResult.year}-quarterly-tax-reminders.ics! Want an editable Word Contract + 3-tab Excel Quarterly Tax Tracker + 20 client email scripts? <a href="https://weiwave3.gumroad.com/l/freelance-fast-pay/LAUNCH25" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;">Freelance Kit ($3.75 w/ LAUNCH25) →</a>`;
     });
 
     $('copySummaryBtn').addEventListener('click', async () => {
       if (!lastResult) return;
       await navigator.clipboard.writeText(buildSummaryText(lastResult));
-      showToast('Copied tax reserve summary to clipboard!');
+      $('toastMsg').innerHTML = '✓ Copied tax reserve summary! Track invoices &amp; quarterly reserves in Excel + protect payments with our Word Contract: <a href="https://weiwave3.gumroad.com/l/freelance-fast-pay/LAUNCH25" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;">$3.75 w/ LAUNCH25 →</a>';
     });
 
     update();
